@@ -18,7 +18,7 @@ jobs:
 
   deploy:
     needs: ci
-    runs-on: [self-hosted, linux]
+    runs-on: [self-hosted, wyse-server]
     environment:
       name: production
       url: https://${{ vars.DOMAIN }}
@@ -30,7 +30,6 @@ jobs:
       - name: Write .env
         env:
           DOMAIN: ${{ vars.DOMAIN }}
-          ACME_EMAIL: ${{ vars.ACME_EMAIL }}
           POSTGRES_USER: ${{ vars.POSTGRES_USER || 'app' }}
           POSTGRES_DB: ${{ vars.POSTGRES_DB || 'app' }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
@@ -42,7 +41,6 @@ jobs:
           umask 077
           {
             echo "DOMAIN=${DOMAIN}"
-            echo "ACME_EMAIL=${ACME_EMAIL}"
             echo "POSTGRES_USER=${POSTGRES_USER}"
             echo "POSTGRES_DB=${POSTGRES_DB}"
             echo "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}"

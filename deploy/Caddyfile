@@ -1,9 +1,17 @@
+# TLS ends at Cloudflare; cloudflared forwards plain HTTP to this port.
 {
-	email {$ACME_EMAIL}
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+	}
 }
 
-{$DOMAIN} {
+:80 {
 	encode zstd gzip
+
+	@www host www.{$DOMAIN}
+	redir @www https://{$DOMAIN}{uri} permanent
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -13,14 +21,12 @@
 	}
 
 	handle /api/* {
-		reverse_proxy api:8080
+		reverse_proxy api:8080 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle {
 		reverse_proxy web:80
 	}
-}
-
-www.{$DOMAIN} {
-	redir https://{$DOMAIN}{uri} permanent
 }
